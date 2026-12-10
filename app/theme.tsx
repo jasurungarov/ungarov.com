@@ -1,0 +1,3 @@
+"use client";
+import {useEffect,useState} from "react";
+export default function Theme(){const [dark,setDark]=useState(false);useEffect(()=>{const d=localStorage.getItem("theme")==="dark";setDark(d);document.documentElement.dataset.theme=d?"dark":"light"},[]);return <button className="theme" aria-label="Toggle color theme" aria-pressed={dark} onClick={()=>{const d=!dark;setDark(d);document.documentElement.dataset.theme=d?"dark":"light";localStorage.setItem("theme",d?"dark":"light")}}>{dark?"☀":"☾"}</button>}

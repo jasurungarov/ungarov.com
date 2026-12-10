@@ -1,0 +1,3 @@
+import {notFound} from "next/navigation";import Link from "next/link";import {projects} from "../../content";
+export function generateStaticParams(){return projects.map(p=>({slug:p.slug}))}
+export default async function Project({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const p=projects.find(p=>p.slug===slug);if(!p)notFound();return <section className="wrap section inner"><Link href="/projects">← All projects</Link><p className="eyebrow">{p.category}</p><h1>{p.name}</h1><p className="intro">{p.description}</p>{"url" in p&&<a className="button" href={p.url}>Visit website ↗</a>}</section>}
