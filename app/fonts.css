@@ -1,0 +1,1 @@
+:root{--font-inter:"Inter Variable";--font-space:"Space Grotesk Variable"}body{font-family:var(--font-inter),Arial,sans-serif}h1,h2,h3,.brand{font-family:var(--font-space),Arial,sans-serif}
