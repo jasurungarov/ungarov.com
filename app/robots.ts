@@ -1,0 +1,1 @@
+import type {MetadataRoute} from "next";export default function robots():MetadataRoute.Robots{return {rules:{userAgent:"*",allow:"/",disallow:["/admin","/sign-in","/api/"]},sitemap:"https://ungarov.com/sitemap.xml"}}

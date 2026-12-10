@@ -1,0 +1,1 @@
+import type {MetadataRoute} from "next";import {projects} from "./content";export default function sitemap():MetadataRoute.Sitemap{return ["","/about","/ventures","/projects","/experience","/education","/writing","/resume","/contact",...projects.map(p=>"/projects/"+p.slug)].map(path=>({url:"https://ungarov.com"+path}))}

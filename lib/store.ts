@@ -1,0 +1,8 @@
+import "server-only";
+import {S3Client,GetObjectCommand,PutObjectCommand} from "@aws-sdk/client-s3";
+import {z} from "zod";
+export const entrySchema=z.object({slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100),title:z.string().trim().min(1).max(150),summary:z.string().trim().min(1).max(500),body:z.string().max(30000),kind:z.enum(["article","project"]),published:z.boolean()});
+export type Entry=z.infer<typeof entrySchema>;
+function storage(){const {R2_ACCOUNT_ID,R2_ACCESS_KEY_ID,R2_SECRET_ACCESS_KEY,R2_BUCKET}=process.env;if(!R2_ACCOUNT_ID||!R2_ACCESS_KEY_ID||!R2_SECRET_ACCESS_KEY||!R2_BUCKET)throw new Error("Storage not configured");return {client:new S3Client({region:"auto",endpoint:"https://"+R2_ACCOUNT_ID+".r2.cloudflarestorage.com",credentials:{accessKeyId:R2_ACCESS_KEY_ID,secretAccessKey:R2_SECRET_ACCESS_KEY}}),bucket:R2_BUCKET}}
+export async function readEntries():Promise<Entry[]>{if(!process.env.R2_BUCKET)return [];const {client,bucket}=storage();try{const r=await client.send(new GetObjectCommand({Bucket:bucket,Key:"portfolio/entries.json"}));return z.array(entrySchema).parse(JSON.parse(await r.Body!.transformToString()))}catch(e){if((e as {name?:string}).name==="NoSuchKey")return [];throw e}}
+export async function writeEntries(entries:Entry[]){const {client,bucket}=storage();await client.send(new PutObjectCommand({Bucket:bucket,Key:"portfolio/entries.json",Body:JSON.stringify(z.array(entrySchema).parse(entries)),ContentType:"application/json"}))}
