@@ -443,7 +443,7 @@ export default function Workspace({
           </div>
         </>
       ) : kind === "media" ? (
-        <MediaUploader locale={locale} />
+        <><MediaUploader locale={locale} /><MediaLibrary locale={locale} /></>
       ) : (
         <>
           {editing && (
@@ -459,7 +459,14 @@ export default function Workspace({
                 setStatus(undefined);
                 try {
                   const result = await save(new FormData(event.currentTarget));
-                  report(result.ok, result.error);
+                  if (result.fields?.length) {
+                    const labels: Record<string, string> = { slug: d.slug, title: d.title, summary: d.summary, body: d.body, image: d.image, url: d.url, repository: d.repository, tags: d.tags, category: d.category, period: d.period, date: d.date, locale: d.language };
+                    const message = d.actionError + ": " + result.fields.map((field) => labels[field] ?? field).join(", ");
+                    setBusy(false);
+                    setStatus({ text: message, error: true });
+                    toast.error(message);
+                    formRef.current?.querySelector<HTMLElement>(`[name="${result.fields[0]}"]`)?.focus();
+                  } else report(result.ok, result.error);
                 } catch {
                   report(false);
                 }
@@ -630,6 +637,7 @@ export default function Workspace({
                         finally { setUploading(false); }
                       }} />
                     </label>
+                    <details><summary>{d.media}</summary><MediaLibrary locale={locale} onSelect={(path) => { setImagePath(path); setDirty(true); }} /></details>
                     {isCmsMedia(imagePath) && <a href={previewMedia(imagePath)} target="_blank" rel="noreferrer" className="text-sm underline">{d.image} ↗</a>}
                   </div>
                   <label className="grid min-w-0 gap-2 text-sm font-medium sm:col-span-2">
@@ -957,4 +965,50 @@ function MediaUploader({ locale }: { locale: Locale }) {
       </div>
     </form>
   );
+}
+
+function MediaLibrary({ locale, onSelect }: { locale: Locale; onSelect?: (path: string) => void }) {
+  const d = dictionaries[locale];
+  const [paths, setPaths] = useState<string[]>([]);
+  const [next, setNext] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [query, setQuery] = useState("");
+  const labels = ({
+    en: ["Refresh library", "Load more", "Select image", "Copy path"],
+    uz: ["Kutubxonani yangilash", "Yana yuklash", "Rasmni tanlash", "Yo‘lni nusxalash"],
+    ru: ["Обновить библиотеку", "Загрузить ещё", "Выбрать изображение", "Копировать путь"],
+    ky: ["Китепкананы жаңыртуу", "Дагы жүктөө", "Сүрөттү тандоо", "Жолду көчүрүү"],
+  })[locale];
+  async function load(cursor?: string) {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/media" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""), { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.paths)) throw new Error("media");
+      const valid = data.paths.filter((path: unknown): path is string => typeof path === "string" && isCmsMedia(path));
+      setPaths((old) => cursor ? [...new Set([...old, ...valid])] : valid);
+      setNext(typeof data.next === "string" ? data.next : null);
+      setLoaded(true);
+    } catch { toast.error(d.uploadError); }
+    finally { setBusy(false); }
+  }
+  return <section className="admin-panel grid min-w-0 gap-3 p-4">
+    <h3 className="font-semibold">{d.media}</h3>
+    <Button type="button" variant="outline" disabled={busy} onClick={() => load()}>{busy ? d.saving : labels[0]}</Button>
+    <Input type="search" aria-label={workspaceCopy[locale].search} placeholder={workspaceCopy[locale].search} value={query} onChange={(event) => setQuery(event.target.value)} />
+    {loaded && !paths.length && <p>{d.emptyAdmin}</p>}
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {paths.filter((path) => path.includes(query.trim().toLowerCase())).map((path) => <div key={path} className="grid min-w-0 gap-2 rounded-lg border border-border p-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={previewMedia(path)} alt={d.image} loading="lazy" className="aspect-video w-full rounded object-contain" />
+        <code className="break-all text-xs">{path}</code>
+        <Button type="button" variant="outline" size="sm" onClick={async () => {
+          if (onSelect) { onSelect(path); return; }
+          try { await navigator.clipboard.writeText(path); toast.success(d.uploaded); } catch { toast.error(d.uploadError); }
+        }}>{onSelect ? labels[2] : labels[3]}</Button>
+      </div>)}
+    </div>
+    {next && <Button type="button" variant="outline" disabled={busy} onClick={() => load(next)}>{labels[1]}</Button>}
+  </section>;
 }
