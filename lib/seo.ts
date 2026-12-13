@@ -69,7 +69,7 @@ export async function pageMetadata(
     );
     if (!detail.entry) {
       const { notFound } = await import("next/navigation");
-      notFound();
+      return notFound();
     }
     const entry = detail.entry;
     title = entry.title;
