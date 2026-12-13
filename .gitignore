@@ -6,3 +6,10 @@ node_modules/
 
 # Internal design references
 /references/
+
+# Local verification artifacts
+/test-results/
+/playwright-report/
+/.qa/
+/.cache/
+/.next-test/

@@ -1,1 +1,87 @@
-import {z} from "zod";const schema=z.object({name:z.string().trim().min(1).max(100),email:z.string().email().max(254),message:z.string().trim().min(5).max(3000),website:z.literal("")});let last=0;export async function POST(req:Request){if(req.headers.get("origin")!==new URL(req.url).origin)return new Response(null,{status:403});if(!process.env.TELEGRAM_BOT_TOKEN||!process.env.TELEGRAM_CHAT_ID)return new Response(null,{status:503});try{const raw=await req.text();if(raw.length>16000)return new Response(null,{status:413});const data=schema.safeParse(JSON.parse(raw));if(!data.success)return new Response(null,{status:400});if(Date.now()-last<3000)return new Response(null,{status:429});last=Date.now();const {name,email,message}=data.data;const r=await fetch("https://api.telegram.org/bot"+process.env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:process.env.TELEGRAM_CHAT_ID,text:[name,email,message].join("\n\n")}),signal:AbortSignal.timeout(10000)});return new Response(null,{status:r.ok?204:502})}catch{return new Response(null,{status:400})}}
+import { contactSchema, limitedJson } from "../../../lib/contact";
+import { reserveContact } from "../../../lib/contact-throttle";
+import { fixtureMode } from "../../../lib/store";
+import { sameOrigin } from "../../../lib/request-security";
+import {
+  deliverTelegramMessage,
+  telegramCredentials,
+} from "../../../lib/telegram";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+const result = (code: string, status: number, retryAfter?: number) =>
+  Response.json(
+    { code },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
+      },
+    },
+  );
+
+export async function POST(req: Request) {
+  if (!sameOrigin(req)) return result("forbidden", 403);
+  if (
+    req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  ) {
+    return result("invalid", 415);
+  }
+  let raw: unknown;
+  try {
+    raw = await limitedJson(req);
+  } catch (error) {
+    return error instanceof Error && error.message === "too_large"
+      ? result("too_large", 413)
+      : result("invalid", 400);
+  }
+  const parsed = contactSchema.safeParse(raw);
+  if (!parsed.success) return result("invalid", 400);
+  const { name, email, message, startedAt } = parsed.data;
+  const elapsed = Date.now() - startedAt;
+  if (elapsed < 0 || elapsed > 86400000) return result("invalid", 400);
+  if (elapsed < 750) return result("too_fast", 429, 1);
+  if (fixtureMode()) return result("unavailable", 503);
+  const credentials = telegramCredentials();
+  if (!credentials) {
+    console.warn("Contact delivery unavailable", { reason: "configuration" });
+    return result("unavailable", 503);
+  }
+  try {
+    const wait = await reserveContact(req, credentials.token, email, message);
+    if (wait) return result("rate_limited", 429, wait);
+  } catch {
+    console.warn("Contact delivery unavailable", { reason: "rate_store" });
+    return result("unavailable", 503);
+  }
+  const started = Date.now();
+  const delivery = await deliverTelegramMessage(credentials, {
+    name,
+    email,
+    message,
+  });
+  if (delivery.ok) return result("sent", 200);
+
+  // Only log allowlisted diagnostics. URLs, exceptions and provider messages
+  // can contain the bot token, destination or the submitted contact details.
+  console.warn("Contact delivery failed", {
+    reason: delivery.reason,
+    upstream: delivery.upstream,
+    elapsedMs: Date.now() - started,
+  });
+  switch (delivery.reason) {
+    case "throttled":
+      return result("rate_limited", 429, delivery.retryAfter);
+    case "credentials":
+    case "permissions":
+    case "destination":
+      return result("unavailable", 503);
+    case "timeout":
+      return result("delivery_timeout", 504);
+    default:
+      return result("delivery_failed", 502);
+  }
+}

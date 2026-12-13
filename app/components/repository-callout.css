@@ -1,0 +1,35 @@
+.repository-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  background: linear-gradient(115deg, var(--accent-wash), var(--surface) 76%);
+}
+
+.repository-callout p {
+  flex: 1 1 22rem;
+  max-width: 58ch;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.repository-callout a {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 2.5rem;
+}
+
+.project-catalog-content > .project-attribution,
+.showcase-content > .project-attribution,
+.case-body aside > .project-attribution {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}

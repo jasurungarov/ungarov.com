@@ -1,0 +1,841 @@
+﻿.signature-home {
+  --home-edge: color-mix(in srgb, var(--accent) 29%, var(--line));
+  --home-violet-edge: color-mix(in srgb, var(--violet) 42%, var(--line));
+  --home-haze: color-mix(in srgb, var(--violet) 9%, transparent);
+}
+.hero-atmosphere {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 74% 42%, var(--home-haze), transparent 52%),
+    linear-gradient(
+      155deg,
+      var(--bg) 30%,
+      color-mix(in srgb, var(--wash) 38%, var(--bg))
+    );
+}
+.hero-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    linear-gradient(0deg, var(--line) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: radial-gradient(ellipse at 14% 10%, #0009, transparent 55%);
+  opacity: 0.44;
+  pointer-events: none;
+}
+.hero-signature-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  align-items: stretch;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  position: relative;
+}
+.hero-signature-panel {
+  display: grid;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(2.5rem, 5.3vw, 4.75rem);
+  min-width: 0;
+}
+.hero-role {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--accent);
+  font-size: clamp(0.68rem, 0.88vw, 0.8rem);
+  font-weight: 650;
+  line-height: 1.48;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+.hero-role > span {
+  flex: none;
+  width: clamp(1.35rem, 2.1vw, 2rem);
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--emerald));
+}
+.hero-signature-copy h1 {
+  margin-top: clamp(0.9rem, 1.6vw, 1.45rem);
+  font-size: clamp(3.6rem, 7.7vw, 6.85rem);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.078em;
+}
+.hero-signature-copy h1 span {
+  display: block;
+  color: var(--accent);
+}
+.hero-signature-intro {
+  margin-top: clamp(1rem, 1.6vw, 1.45rem);
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.27vw, 1.12rem);
+  max-width: 42ch;
+  line-height: 1.62;
+}
+.hero-signature-actions,
+.hero-signature-details,
+.hero-signature-details > span,
+.hero-signature-details nav,
+.hero-signature-details nav a {
+  display: flex;
+  align-items: center;
+}
+.hero-signature-actions {
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: clamp(1.15rem, 2vw, 1.65rem);
+}
+.hero-signature-actions a {
+  min-height: 45px;
+  white-space: normal;
+}
+.hero-signature-actions .hero-resume {
+  background: var(--glass);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px var(--gleam);
+}
+.hero-signature-actions .hero-resume:hover {
+  border-color: var(--accent);
+}
+.hero-signature-details {
+  flex-wrap: wrap;
+  gap: 0.1rem 1.05rem;
+  margin-top: clamp(0.85rem, 1.6vw, 1.4rem);
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+.hero-signature-details > span {
+  gap: 0.4rem;
+}
+.hero-signature-details > span svg {
+  color: var(--accent);
+}
+.hero-signature-details nav {
+  border-inline-start: 1px solid var(--glass-border);
+  padding-inline-start: 0.65rem;
+}
+.hero-signature-details nav a {
+  justify-content: center;
+  width: 36px;
+  min-height: 40px;
+  border-radius: 50%;
+}
+.hero-signature-details nav a:hover {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.signature-portrait {
+  position: relative;
+  min-width: 0;
+  align-self: stretch;
+  isolation: isolate;
+  margin-inline-end: calc(-1 * var(--gutter));
+}
+.portrait-environment {
+  position: absolute;
+  inset: 0 -8% 0 -17%;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 20%,
+    #000 97%,
+    transparent
+  );
+}
+.portrait-environment img {
+  object-fit: cover;
+  object-position: center;
+}
+.signature-portrait::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 -10% 0 -18%;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, var(--bg) 0%, transparent 15%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg) 45%, transparent),
+      transparent 14%
+    );
+}
+.portrait-subject {
+  position: absolute;
+  z-index: 2;
+  inset: 5% 17% 6%;
+  border: 1px solid var(--glass-border);
+  border-radius: 45% 45% 23% 23% / 38% 38% 22% 22%;
+  overflow: hidden;
+  box-shadow: 0 0 32px color-mix(in srgb, var(--violet) 18%, transparent);
+}
+.portrait-subject img {
+  object-fit: cover;
+  object-position: center 35%;
+}
+.signature-portrait[data-original] .portrait-subject {
+  inset: auto auto 0 48%;
+  height: 94%;
+  width: auto;
+  max-width: 135%;
+  aspect-ratio: 1402 / 1122;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(0deg, transparent, #000e 8%, black 16%);
+}
+.signature-portrait[data-original] .portrait-subject img {
+  object-fit: contain;
+  object-position: center bottom;
+}
+.founder-ventures {
+  padding-block-start: clamp(1.35rem, 2.8vw, 2.25rem);
+}
+.founder-heading,
+.signature-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.founder-heading {
+  margin-block-end: 0.85rem;
+}
+.founder-heading h2 {
+  color: var(--ink);
+  font-size: clamp(1.37rem, 2.3vw, 2.15rem);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+}
+.signature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.signature-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+.signature-link svg,
+.founder-site svg {
+  flex-shrink: 0;
+  transition: transform var(--ease);
+}
+.signature-link:hover svg {
+  transform: translateX(3px);
+}
+.founder-card-grid,
+.signature-background-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+.founder-card {
+  --venture-bg: color-mix(in srgb, var(--studio-base) 80%, var(--emerald) 20%);
+  --venture-rule: var(--mint);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: stretch;
+  min-width: 0;
+  color: var(--midnight-ink);
+  border: 1px solid
+    color-mix(in srgb, var(--venture-rule) 24%, var(--midnight-line));
+  border-radius: var(--radius-panel);
+  background: linear-gradient(107deg, var(--studio-base), var(--venture-bg));
+  box-shadow:
+    inset 0 1px #ffffff21,
+    var(--shadow);
+}
+.founder-card[data-venture="academy"] {
+  --venture-bg: color-mix(in srgb, var(--studio-base) 76%, var(--violet));
+  --venture-rule: var(--royal-on-dark);
+}
+.founder-sculpture {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 49%;
+  z-index: -1;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 0%, black 30%);
+}
+.founder-sculpture img {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.5s var(--curve);
+}
+.founder-card:hover .founder-sculpture img {
+  transform: scale(1.045);
+}
+.founder-card-copy {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: clamp(1.05rem, 2.1vw, 1.7rem);
+  padding-inline-end: 0;
+  width: 61%;
+  min-width: 0;
+}
+.founder-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.founder-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+.founder-mark img {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+.founder-role,
+.founder-category,
+.showcase-category {
+  font-size: 0.69rem;
+  line-height: 1.5;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.founder-role {
+  color: var(--venture-rule);
+}
+.founder-card h3 {
+  margin-block: 0.7rem 0.3rem;
+  color: var(--midnight-ink);
+  font-size: clamp(1.35rem, 2.45vw, 2.05rem);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+.founder-category {
+  color: var(--midnight-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.founder-card p {
+  color: color-mix(in srgb, var(--midnight-muted) 64%, white);
+  margin-top: 0.65rem;
+  max-width: 36ch;
+  font-size: 0.85rem;
+  line-height: 1.52;
+}
+.founder-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  min-height: 42px;
+  margin-top: auto;
+  padding-top: 0.55rem;
+  color: var(--midnight-ink);
+  font-size: 0.79rem;
+  font-weight: 620;
+  line-height: 1.4;
+}
+.founder-site svg {
+  color: var(--venture-rule);
+}
+.founder-site:hover {
+  color: var(--venture-rule);
+}
+.founder-site:hover svg {
+  transform: translate(2px, -2px);
+}
+.founder-site:focus-visible {
+  outline-color: var(--mint);
+}
+.signature-section {
+  padding-block: var(--section-space);
+}
+.signature-section-head {
+  margin-bottom: clamp(1.05rem, 2.5vw, 1.8rem);
+}
+.signature-section-head h2,
+.signature-expertise-intro h2 {
+  font-size: clamp(1.9rem, 3.75vw, 3.25rem);
+  font-weight: 550;
+  line-height: 1.07;
+  letter-spacing: -0.06em;
+}
+.signature-section-head p {
+  margin-top: 0.55rem;
+  max-width: 54ch;
+  font-size: 0.97rem;
+}
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.85rem, 1.5vw, 1.4rem);
+}
+.showcase-card {
+  grid-column: span 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-top: 1px solid var(--glass-border);
+  border-radius: 0;
+  background: transparent;
+}
+.showcase-card[data-priority] {
+  grid-column: span 3;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(
+    122deg,
+    var(--surface) 22%,
+    color-mix(in srgb, var(--accent-wash) 58%, var(--surface))
+  );
+  overflow: hidden;
+  box-shadow: inset 0 1px var(--gleam);
+}
+.showcase-card[data-priority]:nth-child(even) {
+  background: linear-gradient(
+    122deg,
+    var(--surface) 22%,
+    color-mix(in srgb, var(--violet-tint) 78%, var(--surface))
+  );
+}
+.showcase-card[data-priority] .showcase-content::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: -5rem;
+  right: -4.25rem;
+  width: 13rem;
+  height: 13rem;
+  border: 1px solid var(--home-edge);
+  border-radius: 34%;
+  transform: rotate(38deg);
+  box-shadow:
+    0 0 0 0.9rem transparent,
+    0 0 0 calc(0.9rem + 1px) var(--home-edge),
+    0 0 0 2rem transparent;
+  mask-image: linear-gradient(130deg, transparent 5%, black 100%);
+  opacity: 0.55;
+}
+.showcase-card[data-priority]:nth-child(even) .showcase-content::after {
+  border-radius: 9%;
+  border-color: var(--home-violet-edge);
+  box-shadow:
+    0 0 0 0.9rem transparent,
+    0 0 0 calc(0.9rem + 1px) var(--home-violet-edge);
+}
+.showcase-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+.showcase-image {
+  position: relative;
+  display: block;
+  flex: 0 1 110px;
+  min-width: 68px;
+  width: 34%;
+  max-width: 38%;
+  aspect-ratio: 1.8;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+.showcase-image img {
+  object-fit: cover;
+  transition: transform 250ms var(--curve);
+}
+.showcase-image:hover img {
+  transform: scale(1.045);
+}
+.showcase-content {
+  isolation: isolate;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.2rem 0.15rem 0;
+}
+.showcase-card[data-priority] .showcase-content {
+  padding: clamp(1.15rem, 2.5vw, 2rem);
+}
+.showcase-category {
+  color: var(--accent);
+}
+.showcase-content h3 {
+  margin: 0.45rem 0 0.35rem;
+  font-size: clamp(1.3rem, 2.15vw, 1.85rem);
+  font-weight: 550;
+}
+.showcase-card[data-priority] h3 {
+  font-size: clamp(1.65rem, 3.2vw, 2.8rem);
+}
+.showcase-content p {
+  max-width: 47ch;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.showcase-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+}
+.showcase-actions .signature-link {
+  margin-inline-end: auto;
+}
+.showcase-external {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 40px;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.showcase-external:hover {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+.signature-tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.65rem;
+  margin-top: 0.85rem;
+}
+.signature-tech-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.73rem;
+  line-height: 1.55;
+}
+.tech-symbol {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 4px;
+}
+.tech-symbol:empty {
+  display: none;
+}
+.tech-symbol svg {
+  width: 13px;
+  height: 13px;
+}
+
+.signature-expertise-band {
+  border-block: 1px solid var(--glass-border);
+  background:
+    radial-gradient(ellipse at 18% 95%, var(--home-haze), transparent 45%),
+    var(--surface);
+}
+.signature-expertise {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.24fr);
+  gap: clamp(2rem, 6.5vw, 5.5rem);
+  align-items: stretch;
+  padding-block: clamp(2rem, 4.8vw, 4.3rem);
+}
+.signature-expertise-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 300px;
+  padding: clamp(1.2rem, 2.6vw, 2.15rem);
+  border: 1px solid var(--midnight-line);
+  border-radius: var(--radius-panel);
+  background: var(--studio-base);
+}
+.signature-expertise-intro h2 {
+  margin-top: 0.5rem;
+  color: var(--midnight-ink);
+  max-width: 15ch;
+}
+.signature-expertise-intro .eyebrow {
+  color: var(--mint);
+}
+.expertise-sculpture {
+  position: absolute;
+  inset: 12% 0 0;
+  z-index: -1;
+  mask-image: linear-gradient(180deg, transparent, #000c 35%, black 60%);
+}
+.expertise-sculpture img {
+  object-fit: cover;
+  object-position: center 52%;
+}
+.signature-expertise-grid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.signature-expertise-grid article {
+  display: grid;
+  grid-template-columns: minmax(2.25rem, auto) minmax(0, 1fr);
+  align-content: start;
+  gap: 0.3rem 0.85rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.signature-expertise-grid article:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.signature-expertise-grid article:last-child {
+  padding-bottom: 0;
+}
+.expertise-icon {
+  display: grid;
+  place-items: center;
+  grid-row: span 3;
+  align-self: start;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 1px solid var(--home-edge);
+  background: var(--accent-wash);
+}
+.signature-expertise-grid h3 {
+  font-size: clamp(1.08rem, 1.55vw, 1.45rem);
+}
+.signature-expertise-grid p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.signature-expertise-grid .signature-tech-list {
+  margin-top: 0.2rem;
+}
+.signature-background-grid {
+  gap: clamp(1.5rem, 4.7vw, 4rem);
+}
+.signature-background {
+  min-width: 0;
+  border-top: 1px solid var(--home-edge);
+  padding-top: 1.05rem;
+}
+.signature-background h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.35rem;
+  margin-bottom: 0.8rem;
+}
+.signature-background h3 svg {
+  color: var(--accent);
+}
+.signature-background li {
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.91rem;
+}
+.signature-background li > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.85rem;
+}
+.signature-background li span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+@media (min-width: 1550px) {
+  .signature-portrait {
+    margin-inline-end: 0;
+  }
+}
+@media (max-width: 900px) {
+  .founder-card-copy {
+    width: 67%;
+  }
+  .founder-sculpture {
+    width: 43%;
+  }
+  .hero-signature-copy h1 {
+    font-size: clamp(3.3rem, 7.8vw, 4.6rem);
+  }
+  .signature-expertise {
+    gap: 2rem;
+  }
+}
+@media (max-width: 700px) {
+  .hero-signature-stage {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .hero-signature-panel {
+    padding-block: 0.45rem 1.55rem;
+  }
+  .signature-portrait {
+    grid-row: 1;
+    height: clamp(165px, 45vw, 245px);
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .portrait-environment {
+    inset: 0;
+    mask-image: linear-gradient(0deg, transparent, #000 12%);
+  }
+  .portrait-environment img {
+    object-position: center 49%;
+  }
+  .signature-portrait::before {
+    inset: 0;
+    background: linear-gradient(0deg, var(--bg), transparent 26%);
+  }
+  .signature-portrait[data-original] .portrait-subject {
+    height: 96%;
+    left: 50%;
+  }
+  .signature-portrait:not([data-original]) .portrait-subject {
+    inset: 4% 30%;
+    border-radius: 45%;
+  }
+  .hero-signature-copy h1 {
+    font-size: clamp(2.65rem, 9.45vw, 3.7rem);
+    line-height: 0.99;
+    margin-top: 0.65rem;
+  }
+  .hero-signature-copy h1 span {
+    display: inline;
+  }
+  .hero-signature-intro {
+    max-width: 52ch;
+    margin-top: 0.78rem;
+  }
+  .hero-role {
+    font-size: 0.66rem;
+    letter-spacing: 0.055em;
+  }
+  .hero-signature-actions {
+    margin-top: 0.95rem;
+  }
+  .hero-signature-details {
+    margin-top: 0.6rem;
+  }
+  .founder-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .founder-card-copy {
+    width: 61%;
+  }
+  .founder-sculpture {
+    width: 48%;
+  }
+  .founder-card h3 {
+    font-size: clamp(1.35rem, 4.5vw, 1.9rem);
+  }
+  .founder-heading h2 {
+    font-size: 1.35rem;
+  }
+  .showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .showcase-card,
+  .showcase-card[data-priority] {
+    grid-column: span 1;
+  }
+  .signature-expertise {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .signature-expertise-intro {
+    min-height: clamp(170px, 36vw, 230px);
+    justify-content: center;
+    padding-right: 49%;
+  }
+  .signature-expertise-intro h2 {
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+  }
+  .expertise-sculpture {
+    inset: 0 0 0 37%;
+    mask-image: linear-gradient(90deg, transparent, #000 32%);
+  }
+  .signature-background-grid {
+    gap: 1.2rem;
+  }
+}
+@media (max-width: 510px) {
+  .showcase-grid,
+  .signature-background-grid {
+    grid-template-columns: 1fr;
+  }
+  .founder-card-copy {
+    width: 63%;
+  }
+  .founder-sculpture {
+    width: 43%;
+  }
+  .founder-card p {
+    font-size: 0.8rem;
+  }
+  .signature-section-head {
+    align-items: center;
+  }
+  .showcase-card[data-priority] .showcase-content {
+    padding: 1.25rem;
+  }
+  .showcase-card:not([data-priority]) .showcase-content {
+    padding-top: 0.85rem;
+  }
+  .signature-section {
+    padding-block: clamp(2.5rem, 10vw, 3.75rem);
+  }
+  .signature-expertise {
+    padding-block: 1.6rem;
+  }
+  .signature-expertise-intro {
+    min-height: 155px;
+  }
+}
+@media (max-width: 375px) {
+  .hero-signature-actions {
+    gap: 0.4rem;
+  }
+  .hero-signature-actions a {
+    padding-inline: 0.65rem;
+    font-size: 0.79rem;
+  }
+  .hero-signature-copy h1 {
+    font-size: clamp(2.5rem, 9.8vw, 2.85rem);
+  }
+  .founder-heading {
+    gap: 0 0.5rem;
+  }
+  .founder-heading h2 {
+    font-size: 1.22rem;
+  }
+  .founder-heading .signature-link {
+    font-size: 0.75rem;
+  }
+}

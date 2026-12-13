@@ -1,1 +1,48 @@
-"use client";import {usePathname,useRouter} from "next/navigation";export default function Language(){const path=usePathname();const router=useRouter();const parts=path.split("/").filter(Boolean);const localized=parts[0]==="localized";const current=localized?parts[1]:"en";const section=localized?parts[2]:parts[0];const supported=["about","ventures","projects","experience","education","writing","resume","contact"];const suffix=section&&supported.includes(section)?"/"+section:"";return <select aria-label="Language" className="language" value={current} onChange={e=>router.push(e.target.value==="en"?suffix||"/":"/localized/"+e.target.value+suffix)}><option value="en">EN</option><option value="uz">UZ</option><option value="ky">KY</option><option value="ru">RU</option></select>}
+﻿"use client";
+
+import { Globe2, ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { dictionaries } from "../lib/i18n";
+import {
+  locales,
+  localizedPath,
+  usesLocaleQuery,
+  type Locale,
+} from "../lib/routes";
+
+export default function Language({ locale }: { locale: Locale }) {
+  const path = usePathname();
+  const suffix = locale === "en" ? path : path.slice(locale.length + 1);
+  return (
+    <div className="shell-locale">
+      <Globe2 className="shell-locale-globe" aria-hidden="true" size={15} />
+      <select
+        aria-label={dictionaries[locale].language}
+        value={locale}
+        onChange={(event) => {
+          const next = event.target.value as Locale;
+          const privateRoute = usesLocaleQuery(path);
+          const params = new URLSearchParams(window.location.search);
+          if (privateRoute) params.set("lang", next);
+          const query = params.toString();
+          window.location.assign(
+            (privateRoute ? path : localizedPath(next, suffix)) +
+              (query ? `?${query}` : "") +
+              window.location.hash,
+          );
+        }}
+      >
+        {locales.map((language) => (
+          <option key={language} value={language}>
+            {language.toUpperCase()}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        className="shell-locale-arrow"
+        aria-hidden="true"
+        size={13}
+      />
+    </div>
+  );
+}

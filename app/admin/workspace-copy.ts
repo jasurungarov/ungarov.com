@@ -1,0 +1,68 @@
+import type { Locale } from "../../lib/routes";
+
+export const workspaceCopy = {
+  en: {
+    search: "Search entries",
+    filters: "Publication status",
+    all: "All entries",
+    navigation: "Workspace navigation",
+    close: "Close",
+    actions: "Entry actions",
+    noMatches: "No entries match these filters.",
+    clearFilters: "Clear filters",
+    deleteWarning:
+      "This deletes the selected language version permanently. Other translations are kept.",
+    content: "Content library",
+    recent: "Recently updated",
+    theme: "Switch color theme",
+    notifications: "Workspace notifications",
+  },
+  uz: {
+    search: "Yozuvlarni qidirish",
+    filters: "Nashr holati",
+    all: "Barcha yozuvlar",
+    navigation: "Ish maydoni navigatsiyasi",
+    close: "Yopish",
+    actions: "Yozuv amallari",
+    noMatches: "Filtrlarga mos yozuv topilmadi.",
+    clearFilters: "Filtrlarni tozalash",
+    deleteWarning:
+      "Tanlangan tildagi yozuv butunlay o‘chiriladi. Boshqa tarjimalar saqlanadi.",
+    content: "Kontent kutubxonasi",
+    recent: "Yaqinda yangilanganlar",
+    theme: "Rang mavzusini almashtirish",
+    notifications: "Ish maydoni bildirishnomalari",
+  },
+  ru: {
+    search: "Поиск записей",
+    filters: "Статус публикации",
+    all: "Все записи",
+    navigation: "Навигация по рабочей области",
+    close: "Закрыть",
+    actions: "Действия с записью",
+    noMatches: "Нет записей, соответствующих фильтрам.",
+    clearFilters: "Сбросить фильтры",
+    deleteWarning:
+      "Запись на выбранном языке будет удалена безвозвратно. Остальные переводы сохранятся.",
+    content: "Библиотека материалов",
+    recent: "Недавно обновлённые",
+    theme: "Переключить цветовую тему",
+    notifications: "Уведомления рабочей области",
+  },
+  ky: {
+    search: "Жазууларды издөө",
+    filters: "Жарыялоо абалы",
+    all: "Бардык жазуулар",
+    navigation: "Иш аймагын багыттоо",
+    close: "Жабуу",
+    actions: "Жазуу аракеттери",
+    noMatches: "Чыпкаларга туура келген жазуулар жок.",
+    clearFilters: "Чыпкаларды тазалоо",
+    deleteWarning:
+      "Тандалган тилдеги жазуу биротоло өчүрүлөт. Башка котормолор сакталат.",
+    content: "Мазмун китепканасы",
+    recent: "Акыркы жаңыртуулар",
+    theme: "Түс темасын которуу",
+    notifications: "Иш аймагынын билдирмелери",
+  },
+} satisfies Record<Locale, Record<string, string>>;
