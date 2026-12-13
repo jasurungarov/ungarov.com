@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getContent, publicDetail } from "./content";
 import { dictionaries, navPaths } from "./i18n";
 import { locales, localizedPath, type Locale } from "./routes";
@@ -33,8 +32,10 @@ export async function pageMetadata(
     path.length > 2 ||
     (path.length > 0 && navIndex < 0) ||
     (slug && section !== "projects" && section !== "writing")
-  )
+  ) {
+    const { notFound } = await import("next/navigation");
     notFound();
+  }
 
   if (section !== "contact" && (await getContent()).unavailable)
     return {
@@ -66,7 +67,10 @@ export async function pageMetadata(
       slug,
       locale,
     );
-    if (!detail.entry) notFound();
+    if (!detail.entry) {
+      const { notFound } = await import("next/navigation");
+      notFound();
+    }
     const entry = detail.entry;
     title = entry.title;
     description = entry.summary;
