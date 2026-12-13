@@ -8,7 +8,7 @@
 - Exercise each CMS content type with synthetic entries. Save a draft, publish a translation, edit it in two tabs, then remove it. Check that stale edits report a conflict, drafts stay out of public views, and published changes appear on the site and in metadata. Verify upload and rendering of JPEG, PNG, and WebP through the deployed function.
 - Check that the old `/localized/uz/projects?category=education` URL returns a 308 to `/uz/projects?category=education`. Purge obsolete reverse redirects from external caches at cutover. A browser with the previous permanent redirect cached can require a clean session.
 - Verify contact delivery with a single labeled test in staging. Fixture mode disables Telegram sends. A delivery timeout leaves the result unknown, so check the receiving chat before retrying.
-- Verify that the Vercel deployment has conditional read/write access to the private contact rate-limit prefix in its R2 bucket. Keep that prefix private. It contains keyed digests and timestamps. Local and unconfigured deployments have only process-local limits. Configure edge throttling for other multi-instance hosts.
+- Verify that the Vercel deployment has conditional read/write access to the private contact rate-limit prefix in its R2 bucket. Keep that prefix private. It contains keyed digests and timestamps. Local development uses process-local limits. Production fails closed if shared storage is unavailable unless independently verified edge protection is explicitly enabled. See [contact operations](contact-operations.md).
 - Measure load behavior and Core Web Vitals on the deployed site. Local browser layout and accessibility checks cover specific routes and interactions. Collect field data to assess real-user performance.
 
 ## Preserve R2 data
