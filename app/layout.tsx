@@ -35,7 +35,11 @@ export default async function Layout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        <script nonce={await requestNonce()} dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          nonce={await requestNonce()}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
       </head>
       <body id="top">
         <a className="skip" href="#main">
