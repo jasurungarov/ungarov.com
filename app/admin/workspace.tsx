@@ -642,7 +642,7 @@ export default function Workspace({
                   </div>
                   <label className="grid min-w-0 gap-2 text-sm font-medium sm:col-span-2">
                     <span>{d.body}</span>
-                    <div className="flex flex-wrap gap-2" role="group" aria-label={d.body}>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={d.body + " · " + workspaceCopy[locale].actions}>
                       {[
                         ["H2", "## ", ""],
                         ["B", "**", "**"],
