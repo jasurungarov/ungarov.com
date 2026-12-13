@@ -634,6 +634,29 @@ export default function Workspace({
                   </div>
                   <label className="grid min-w-0 gap-2 text-sm font-medium sm:col-span-2">
                     <span>{d.body}</span>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={d.body}>
+                      {[
+                        ["H2", "## ", ""],
+                        ["B", "**", "**"],
+                        ["I", "*", "*"],
+                        ["•", "- ", ""],
+                        ["1.", "1. ", ""],
+                        ["Code", "`", "`"],
+                      ].map(([label, before, after]) => (
+                        <Button key={label} type="button" variant="outline" size="sm" onClick={() => {
+                          const field = formRef.current?.querySelector<HTMLTextAreaElement>('[name="body"]');
+                          if (!field) return;
+                          const start = field.selectionStart;
+                          const end = field.selectionEnd;
+                          const next = before + field.value.slice(start, end) + after;
+                          if (field.value.length - (end - start) + next.length > 50000) return;
+                          field.setRangeText(next, start, end, "select");
+                          setPreview(field.value);
+                          setDirty(true);
+                          field.focus();
+                        }}>{label}</Button>
+                      ))}
+                    </div>
                     <Textarea
                       name="body"
                       aria-label={d.body}
