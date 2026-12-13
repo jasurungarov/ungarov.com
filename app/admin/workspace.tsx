@@ -104,6 +104,9 @@ export default function Workspace({
   const [deleting, setDeleting] = useState<RecordEntry>();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [languageFilter, setLanguageFilter] = useState("all");
+  const [imagePath, setImagePath] = useState("");
+  const [uploading, setUploading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const deleteTrigger = useRef<HTMLButtonElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -133,7 +136,7 @@ export default function Workspace({
     };
   }, [dirty, d.unsaved]);
 
-  const proceed = () => !busy && (!dirty || window.confirm(d.unsaved));
+  const proceed = () => !busy && !uploading && (!dirty || window.confirm(d.unsaved));
   const sectionName = (section: Section) =>
     section === "overview"
       ? d.dashboard
@@ -149,6 +152,7 @@ export default function Workspace({
     setStatus(undefined);
     setSearch("");
     setFilter("all");
+    setLanguageFilter("all");
     window.scrollTo({ top: 0, behavior: "instant" });
     return true;
   }
@@ -158,6 +162,7 @@ export default function Workspace({
     formRef.current?.reset();
     setEditing(entry);
     setPreview(entry.body);
+    setImagePath(entry.image);
     setDirty(false);
     setStatus(undefined);
     requestAnimationFrame(() => {
@@ -209,6 +214,7 @@ export default function Workspace({
     const query = search.trim().toLocaleLowerCase(locale);
     return (
       matchesStatus &&
+      (languageFilter === "all" || entry.locale === languageFilter) &&
       (!query ||
         [entry.title, entry.slug, entry.locale].some((value) =>
           value.toLocaleLowerCase(locale).includes(query),
@@ -599,10 +605,33 @@ export default function Workspace({
                     <span>{d.image}</span>
                     <Input
                       name="image"
-                      defaultValue={editing.image}
+                      value={imagePath}
+                      onChange={(event) => setImagePath(event.target.value)}
                       maxLength={500}
                     />
                   </label>
+                  <div className="grid gap-2 sm:col-span-2">
+                    <label className="grid gap-2 text-sm font-medium">
+                      {uploading ? d.saving : d.upload}
+                      <Input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading || busy} onChange={async (event) => {
+                        const file = event.target.files?.[0];
+                        if (!file) return;
+                        setUploading(true);
+                        try {
+                          const data = new FormData();
+                          data.set("file", file);
+                          const response = await fetch("/api/admin/media", { method: "POST", body: data });
+                          const result = await response.json();
+                          if (!response.ok || !isCmsMedia(result.path)) throw new Error("upload");
+                          setImagePath(result.path);
+                          setDirty(true);
+                          toast.success(d.uploaded);
+                        } catch { toast.error(d.uploadError); }
+                        finally { setUploading(false); }
+                      }} />
+                    </label>
+                    {isCmsMedia(imagePath) && <a href={previewMedia(imagePath)} target="_blank" rel="noreferrer" className="text-sm underline">{d.image} ↗</a>}
+                  </div>
                   <label className="grid min-w-0 gap-2 text-sm font-medium sm:col-span-2">
                     <span>{d.body}</span>
                     <Textarea
@@ -631,7 +660,7 @@ export default function Workspace({
                     {d.published}
                   </label>
                   <div className="workspace-form-actions sm:col-span-2">
-                    <Button type="submit">{busy ? d.saving : d.save}</Button>
+                    <Button type="submit" disabled={uploading}>{busy ? d.saving : d.save}</Button>
                     <Button
                       type="button"
                       variant="outline"
@@ -668,6 +697,10 @@ export default function Workspace({
                 />
               </div>
               <div className="record-filters">
+                <NativeSelect aria-label={d.language} value={languageFilter} onChange={(event) => setLanguageFilter(event.target.value)}>
+                  <option value="all">{copy.all}</option>
+                  {locales.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+                </NativeSelect>
                 <ListFilter size={16} aria-hidden="true" />
                 <TabsList aria-label={copy.filters}>
                   <TabsTrigger value="all">{copy.all}</TabsTrigger>
@@ -706,6 +739,7 @@ export default function Workspace({
                       onClick={() => {
                         setSearch("");
                         setFilter("all");
+                        setLanguageFilter("all");
                       }}
                     >
                       {copy.clearFilters}
@@ -882,7 +916,11 @@ function MediaUploader({ locale }: { locale: Locale }) {
         {!failed && result && (
           <>
             <p>{d.uploaded}</p>
-            <code>{result}</code>
+            <code className="break-all">{result}</code>
+            <Button type="button" variant="outline" onClick={async () => {
+              try { await navigator.clipboard.writeText(result); toast.success(d.uploaded); }
+              catch { toast.error(d.uploadError); }
+            }}><Clipboard size={16} aria-hidden="true" />{({ en: "Copy path", uz: "Yo‘lni nusxalash", ru: "Копировать путь", ky: "Жолду көчүрүү" })[locale]}</Button>
             <a
               className="inline-flex items-center gap-1"
               href={previewMedia(result)}
