@@ -78,7 +78,7 @@ export default async function Page({ searchParams }: SignInPageProps) {
           <LockKeyhole size={24} aria-hidden="true" />
         </span>
         {authenticationAvailable() ? (
-          <ClerkProvider localization={clerkLocalization(locale)}>
+          <ClerkProvider dynamic localization={clerkLocalization(locale)}>
             <SignIn
               routing="path"
               path="/sign-in"

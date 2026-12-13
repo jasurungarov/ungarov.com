@@ -2,7 +2,6 @@ import { publicRoute } from "../../../lib/routes";
 import { pageMetadata } from "../../../lib/seo";
 import PublicPage from "../../components/public-page";
 
-export const dynamic = "force-dynamic";
 type Props = {
   params: Promise<{ path?: string[] }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;

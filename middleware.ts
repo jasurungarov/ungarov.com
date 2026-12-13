@@ -10,6 +10,7 @@ import {
   isAdminUser,
 } from "./lib/auth-config";
 import { isLocale, localeFromPath, type Locale } from "./lib/routes";
+import { documentPolicy } from "./lib/security-headers";
 
 function inRoute(path: string, route: string) {
   return path === route || path.startsWith(`${route}/`);
@@ -20,10 +21,21 @@ function authLocale(req: NextRequest): Locale {
   return isLocale(value) ? value : "en";
 }
 
-function withLocale(req: NextRequest, locale: Locale) {
+function withLocale(req: NextRequest, locale: Locale, withClerk = false) {
   const headers = new Headers(req.headers);
   headers.set("x-portfolio-locale", locale);
-  return NextResponse.next({ request: { headers } });
+  if (inRoute(req.nextUrl.pathname, "/api"))
+    return NextResponse.next({ request: { headers } });
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+  const policy = documentPolicy(nonce, withClerk, process.env.NODE_ENV === "development");
+  // Next reads the request policy to nonce its own bootstrap and streamed scripts.
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", policy);
+  if (process.env.VERCEL_ENV === "preview")
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  return response;
 }
 
 function requireSignIn(req: NextRequest, locale: Locale) {
@@ -47,7 +59,7 @@ const protect = clerkMiddleware(async (auth, req) => {
     }
   }
 
-  return withLocale(req, locale);
+  return withLocale(req, locale, true);
 });
 
 export default function middleware(req: NextRequest, event: NextFetchEvent) {

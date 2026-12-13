@@ -105,3 +105,40 @@ test("Telegram failures are classified without returning payloads or retrying", 
     assert.deepEqual(outcome, { ok: false, reason });
   }
 });
+
+test("Telegram confirms channel usernames and rejects missing or mismatched receipts", async () => {
+  for (const username of [undefined, "other", "Test_Channel"]) {
+    const result = await deliverTelegramMessage(
+      { ...credentials, chatId: "@test_channel" },
+      message,
+      async () => ({
+        status: 200,
+        data: {
+          ok: true,
+          result: { message_id: 12, chat: { id: -12, username } },
+        },
+      }),
+    );
+    assert.equal(result.ok, username === "Test_Channel");
+  }
+});
+
+test("a shared deadline bounds Telegram and an ambiguous send is never retried", async () => {
+  const ctl = new AbortController();
+  let attempts = 0;
+  const stalled = async () => {
+    attempts++;
+    ctl.abort();
+    return new Promise<never>(() => {});
+  };
+  const timeout = { ok: false, reason: "timeout" };
+  assert.deepEqual(
+    await deliverTelegramMessage(credentials, message, stalled, ctl.signal),
+    timeout,
+  );
+  assert.deepEqual(
+    await deliverTelegramMessage(credentials, message, stalled, ctl.signal),
+    timeout,
+  );
+  assert.equal(attempts, 1);
+});

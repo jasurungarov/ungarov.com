@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { publicDetail } from "./content";
+import { getContent, publicDetail } from "./content";
 import { dictionaries, navPaths } from "./i18n";
 import { locales, localizedPath, type Locale } from "./routes";
 
@@ -36,6 +36,12 @@ export async function pageMetadata(
   )
     notFound();
 
+  if (section !== "contact" && (await getContent()).unavailable)
+    return {
+      title: d.error,
+      description: d.unavailable,
+      robots: { index: false, follow: false },
+    };
   let title = path.length ? d.nav[navIndex] : `Jasur Ungarov — ${d.role}`;
   const descriptions = new Map([
     ["home", d.intro],

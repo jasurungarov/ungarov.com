@@ -2,6 +2,8 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { navPaths } from "../../lib/i18n";
 import { contentHref, type Locale } from "../../lib/routes";
+import { isSafeHttps } from "../../lib/schema";
+import { isCmsMedia, markdownImage, previewMedia } from "../../lib/media-paths";
 
 const markdownHeading = /^(#{1,4})\s+(.+)$/;
 
@@ -32,7 +34,11 @@ export function proseHeadings(body: string) {
   return headings;
 }
 
-function inlineNodes(value: string, locale: Locale): ReactNode[] {
+function inlineNodes(
+  value: string,
+  locale: Locale,
+  adminPreview: boolean,
+): ReactNode[] {
   return value
     .split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^\s)]+\))/g)
     .map((part, i) => {
@@ -42,12 +48,16 @@ function inlineNodes(value: string, locale: Locale): ReactNode[] {
       const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (
         link &&
-        (/^https:\/\//.test(link[2]) || /^\/(?![\/\\])[^\\]*$/.test(link[2]))
+        (isSafeHttps(link[2]) || /^\/(?![\/\\])[^\\\p{Cc}]*$/u.test(link[2]))
       )
         return (
           <a
             key={i}
-            href={contentHref(locale, link[2], navPaths)}
+            href={contentHref(
+              locale,
+              adminPreview ? previewMedia(link[2]) : link[2],
+              navPaths,
+            )}
             rel="noopener noreferrer"
           >
             {link[1]}
@@ -60,12 +70,14 @@ export default function Prose({
   body,
   locale = "en",
   anchorHeadings = false,
+  adminPreview = false,
 }: {
   body: string;
   locale?: Locale;
   anchorHeadings?: boolean;
+  adminPreview?: boolean;
 }) {
-  const inline = (value: string) => inlineNodes(value, locale);
+  const inline = (value: string) => inlineNodes(value, locale, adminPreview);
   const lines = body.replace(/\r/g, "").split("\n");
   const headings = new Map(
     proseHeadings(body).map((heading) => [heading.line, heading]),
@@ -106,20 +118,19 @@ export default function Prose({
       );
       continue;
     }
-    const img = line.match(
-      /^!\[([^\]]+)\]\((\/(?:images\/[a-z0-9-]+|api\/media\/[a-f0-9-]+)\.(?:png|jpg|webp))\)$/,
-    );
+    const img = markdownImage(line);
     if (img) {
       blocks.push(
         <figure key={i}>
           <Image
-            src={img[2]}
-            alt={img[1]}
+            src={adminPreview ? previewMedia(img.src) : img.src}
+            unoptimized={isCmsMedia(img.src)}
+            alt={img.alt}
             width={1200}
             height={750}
             sizes="(max-width: 768px) 90vw, 720px"
           />
-          <figcaption>{img[1]}</figcaption>
+          <figcaption>{img.alt}</figcaption>
         </figure>,
       );
       continue;

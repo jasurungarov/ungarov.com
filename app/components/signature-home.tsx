@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { isCmsMedia } from "../../lib/media-paths";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -192,6 +193,7 @@ function ShowcaseProject({
               >
                 <Image
                   src={entry.image}
+                  unoptimized={isCmsMedia(entry.image)}
                   alt=""
                   fill
                   sizes="(max-width: 760px) 120px, 180px"

@@ -1,6 +1,7 @@
 import "server-only";
 import { request } from "node:https";
 import { z } from "zod";
+import { withinDeadline } from "./request-security";
 
 type Message = { name: string; email: string; message: string };
 const config = z.object({
@@ -25,7 +26,10 @@ export function telegramCredentials() {
 const responseSchema = z.object({
   ok: z.boolean(),
   result: z
-    .object({ message_id: z.int().positive(), chat: z.object({ id: z.int() }) })
+    .object({
+      message_id: z.int().positive(),
+      chat: z.object({ id: z.int(), username: z.string().optional() }),
+    })
     .optional(),
   error_code: z.int().optional(),
   parameters: z
@@ -101,24 +105,31 @@ export async function deliverTelegramMessage(
   { token, chatId }: Credentials,
   message: Message,
   send: Transport = sendMessage,
+  deadline?: AbortSignal,
 ): Promise<Delivery> {
-  const signal = AbortSignal.timeout(20000);
+  const timeout = AbortSignal.timeout(20000);
+  const signal = deadline ? AbortSignal.any([deadline, timeout]) : timeout;
   try {
-    const { status, data } = await send(
-      token,
-      JSON.stringify({
-        chat_id: chatId,
-        text: [message.name, message.email, message.message].join("\n\n"),
-        link_preview_options: { is_disabled: true },
-      }),
-      signal,
+    const { status, data } = await withinDeadline(signal, () =>
+      send(
+        token,
+        JSON.stringify({
+          chat_id: chatId,
+          text: [message.name, message.email, message.message].join("\n\n"),
+          link_preview_options: { is_disabled: true },
+        }),
+        signal,
+      ),
     );
     const payload = responseSchema.safeParse(data).data;
     if (
       status === 200 &&
       payload?.ok &&
       payload.result &&
-      (chatId.startsWith("@") || String(payload.result.chat.id) === chatId)
+      (chatId.startsWith("@")
+        ? payload.result.chat.username?.toLowerCase() ===
+          chatId.slice(1).toLowerCase()
+        : String(payload.result.chat.id) === chatId)
     )
       return { ok: true };
     const upstream = payload?.error_code ?? status;

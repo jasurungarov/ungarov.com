@@ -23,6 +23,9 @@ const result = (code: string, status: number, retryAfter?: number) =>
   );
 
 export async function POST(req: Request) {
+  // Leave four seconds for application/platform overhead. All work observes
+  // the same deadline, including request parsing and R2 conflict retries.
+  const deadline = AbortSignal.any([req.signal, AbortSignal.timeout(26000)]);
   if (!sameOrigin(req)) return result("forbidden", 403);
   if (
     req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
@@ -31,9 +34,11 @@ export async function POST(req: Request) {
     return result("invalid", 415);
   }
   let raw: unknown;
+  const upload = AbortSignal.any([deadline, AbortSignal.timeout(3000)]);
   try {
-    raw = await limitedJson(req);
+    raw = await limitedJson(req, 16000, upload);
   } catch (error) {
+    if (upload.aborted) return result("request_timeout", 408);
     return error instanceof Error && error.message === "too_large"
       ? result("too_large", 413)
       : result("invalid", 400);
@@ -51,18 +56,26 @@ export async function POST(req: Request) {
     return result("unavailable", 503);
   }
   try {
-    const wait = await reserveContact(req, credentials.token, email, message);
+    const wait = await reserveContact(
+      req,
+      credentials.token,
+      email,
+      message,
+      deadline,
+    );
     if (wait) return result("rate_limited", 429, wait);
   } catch {
+    if (deadline.aborted) return result("request_timeout", 408);
     console.warn("Contact delivery unavailable", { reason: "rate_store" });
     return result("unavailable", 503);
   }
   const started = Date.now();
-  const delivery = await deliverTelegramMessage(credentials, {
-    name,
-    email,
-    message,
-  });
+  const delivery = await deliverTelegramMessage(
+    credentials,
+    { name, email, message },
+    undefined,
+    deadline,
+  );
   if (delivery.ok) return result("sent", 200);
 
   // Only log allowlisted diagnostics. URLs, exceptions and provider messages
@@ -81,6 +94,9 @@ export async function POST(req: Request) {
       return result("unavailable", 503);
     case "timeout":
       return result("delivery_timeout", 504);
+    case "network":
+    case "invalid_response":
+      return result("delivery_unconfirmed", 502);
     default:
       return result("delivery_failed", 502);
   }

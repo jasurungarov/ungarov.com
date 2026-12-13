@@ -1,6 +1,6 @@
 "use server";
 import { upsert, deleteEntry } from "../../lib/mutations";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { authorize } from "../../lib/auth";
 import { entrySchema } from "../../lib/schema";
 import { mutateEntries } from "../../lib/store";
@@ -46,7 +46,6 @@ export async function save(form: FormData): Promise<ActionResult> {
   const expected = String(form.get("revision") ?? "");
   try {
     await mutateEntries((entries) => upsert(entries, entry, expected));
-    revalidateTag("portfolio-content");
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (error) {
@@ -66,7 +65,6 @@ export async function remove(form: FormData): Promise<ActionResult> {
   const expected = String(form.get("revision") ?? "");
   try {
     await mutateEntries((entries) => deleteEntry(entries, key, expected));
-    revalidateTag("portfolio-content");
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (error) {

@@ -6,9 +6,12 @@ import "./signature-shell.css";
 import { profession } from "../lib/professional";
 import { origin } from "../lib/seo";
 import { dictionaries } from "../lib/i18n";
-import { requestLocale } from "../lib/request-locale";
+import { requestLocale, requestNonce } from "../lib/request-locale";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
+  ...(process.env.VERCEL_ENV === "preview" && {
+    robots: {index: false, follow: false},
+  }),
   title: {
     default: "Jasur Ungarov — " + profession.role.en,
     template: "%s | Jasur Ungarov",
@@ -32,7 +35,7 @@ export default async function Layout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script nonce={await requestNonce()} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body id="top">
         <a className="skip" href="#main">

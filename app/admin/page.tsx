@@ -86,6 +86,7 @@ async function AdminContent({ locale }: { locale: Locale }) {
   }));
   return (
     <ClerkProvider
+      dynamic
       localization={clerkLocalization(locale)}
       afterSignOutUrl={localizedPath(locale)}
     >

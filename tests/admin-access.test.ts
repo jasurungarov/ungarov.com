@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { save, remove } from "../app/admin/actions";
 import { POST as upload } from "../app/api/admin/media/route";
 import { GET as download } from "../app/api/media/[filename]/route";
+import { GET as preview } from "../app/api/admin/media/[filename]/route";
 import { assertAdminSession, AuthorizationError } from "../lib/auth";
 
 test("the server rejects absent, unlisted and unconfigured Clerk identities", () => {
@@ -45,4 +46,23 @@ test("public images cannot request private CMS objects", async () => {
     });
     assert.equal(response.status, 404);
   }
+});
+
+test("a signed-in non-owner cannot save, publish, delete, upload or read a private preview", async () => {
+  process.env.PORTFOLIO_TEST_MODE = "0";
+  process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "unit-public";
+  process.env.CLERK_SECRET_KEY = "unit-private";
+  process.env.ADMIN_USER_ID = "unit-owner";
+  const denied = (reason: unknown) =>
+    reason instanceof AuthorizationError && reason.status === 403;
+  const form = new FormData();
+  await assert.rejects(save(form), denied);
+  form.set("published", "on");
+  await assert.rejects(save(form), denied);
+  await assert.rejects(remove(form), denied);
+  const req = new Request("https://example.org/api/admin/media", {method: "POST"});
+  assert.equal((await upload(req)).status, 403);
+  const result = await preview(req, {params: Promise.resolve({filename: "draft.webp"})});
+  assert.equal(result.status, 403);
+  assert.match(result.headers.get("cache-control") ?? "", /no-store/);
 });

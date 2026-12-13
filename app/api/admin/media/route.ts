@@ -3,7 +3,7 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import sharp from "sharp";
 import { AuthorizationError, authorize } from "../../../../lib/auth";
 import { sameOrigin } from "../../../../lib/request-security";
-import { storage } from "../../../../lib/store";
+import { fixtureMode, storage } from "../../../../lib/store";
 
 export const runtime = "nodejs";
 
@@ -48,6 +48,8 @@ export async function POST(req: Request) {
 
   if (!sameOrigin(req))
     return Response.json({ error: "forbidden" }, { status: 403 });
+  if (fixtureMode())
+    return Response.json({ error: "storage_unavailable" }, { status: 503 });
   const contentType = req.headers.get("content-type");
   if (!contentType?.toLowerCase().startsWith("multipart/form-data;")) {
     return Response.json({ error: "unsupported_media_type" }, { status: 415 });
@@ -139,11 +141,18 @@ export async function POST(req: Request) {
         Key: `portfolio/media/${filename}`,
         Body: body,
         ContentType: "image/webp",
-        CacheControl: "public, max-age=31536000, immutable",
+        CacheControl: "private, no-store",
         IfNoneMatch: "*",
       }),
+      { abortSignal: AbortSignal.timeout(8000) },
     );
-    return Response.json({ path: `/api/media/${filename}` }, { status: 201 });
+    return Response.json(
+      { path: `/api/media/${filename}` },
+      {
+        status: 201,
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
   } catch {
     return Response.json({ error: "storage_unavailable" }, { status: 503 });
   }

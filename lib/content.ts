@@ -1,12 +1,10 @@
 import "server-only";
 import { cvRecords } from "./cv-records";
 import { cache } from "react";
-import { unstable_cache } from "next/cache";
-import { permanentRedirect } from "next/navigation";
 import type { Entry } from "./schema";
 import { portfolioEntries } from "./portfolio";
 import { locales, localizedPath, type Locale } from "./routes";
-import { fixtureMode, readEntries } from "./store";
+import { readEntries } from "./store";
 type Words = [string, string, string, string];
 const text = (locale: Locale, words: Words) => words[locales.indexOf(locale)];
 
@@ -43,34 +41,39 @@ export function defaults(locale: Locale): Entry[] {
     ...cvRecords(locale),
   ];
 }
-const cachedEntries = unstable_cache(readEntries, ["portfolio-content-v3"], {
-  tags: ["portfolio-content"],
-  revalidate: 60,
-});
+export class ContentUnavailableError extends Error {
+  constructor() {
+    super("Content storage unavailable");
+  }
+}
+
+// Request scope only. Stale-while-revalidate could expose a newly hidden entry.
 export const getContent = cache(async () => {
   try {
-    return {
-      entries: await (fixtureMode() ? readEntries() : cachedEntries()),
-      unavailable: false,
-    };
+    return { entries: await readEntries(), unavailable: false };
   } catch {
-    console.error(
-      "Content storage could not be read; displaying verified portfolio defaults.",
-    );
+    console.error("Content storage unavailable");
     return { entries: [] as Entry[], unavailable: true };
   }
 });
-const contentCatalog = cache(async () => {
-  const { entries } = await getContent();
+type Content = Awaited<ReturnType<typeof getContent>>;
+
+// Only the bundled translations are immutable. Rebuild the overlay for every
+// confirmed R2 snapshot so an override or draft never affects another request.
+let builtIns: Entry[] | undefined;
+function buildCatalog({ entries, unavailable }: Content) {
+  if (unavailable) throw new ContentUnavailableError();
+  builtIns ??= locales.flatMap(defaults);
   const records = new Map<string, Map<Locale, Entry>>();
-  for (const entry of [...locales.flatMap(defaults), ...entries]) {
+  for (const entry of [...builtIns, ...entries]) {
     const key = `${entry.kind}:${entry.slug}`;
     const translations = records.get(key) ?? new Map<Locale, Entry>();
     translations.set(entry.locale, entry);
     records.set(key, translations);
   }
   return records;
-});
+}
+const contentCatalog = cache(async () => buildCatalog(await getContent()));
 
 function resolveContent(
   translations: Map<Locale, Entry> | undefined,
@@ -110,6 +113,7 @@ export async function publicDetail(
   const retiredCategory =
     kind === "project" && retiredProjectCategories.get(slug);
   if (!translations && retiredCategory) {
+    const { permanentRedirect } = await import("next/navigation");
     permanentRedirect(
       localizedPath(locale, `/projects?category=${retiredCategory}`),
     );
@@ -122,8 +126,8 @@ export async function publicDetail(
   };
 }
 
-export async function publishedDetailGroups() {
-  const catalog = await contentCatalog();
+export async function publishedDetailGroups(state?: Content) {
+  const catalog = state ? buildCatalog(state) : await contentCatalog();
   return [...catalog.values()].flatMap((translations) => {
     const published = [...translations.values()].filter(
       (entry) => entry.published,

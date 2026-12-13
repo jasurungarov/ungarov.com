@@ -1,8 +1,13 @@
 ﻿const config = {
   poweredByHeader: false,
-  images: { qualities: [75, 90, 94] },
+  images: {
+    qualities: [75, 90, 94],
+    // The optimizer must never serve a cached copy of unpublished CMS media.
+    localPatterns: ["/hero-rasm.png", "/art/**", "/brand/**", "/images/**"].map(
+      (pathname) => ({ pathname, search: "" }),
+    ),
+  },
   experimental: { authInterrupts: true },
-  htmlLimitedBots: /.*/,
   serverExternalPackages: ["@aws-sdk/client-s3"],
   async headers() {
     return [
@@ -20,11 +25,9 @@
             key: "Strict-Transport-Security",
             value: "max-age=31536000; includeSubDomains",
           },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://*.clerk.accounts.dev https://*.clerk.com",
-          },
+          ...(process.env.VERCEL_ENV === "preview"
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }]
+            : []),
         ],
       },
     ];
@@ -32,6 +35,8 @@
   async redirects() {
     const localized = "/:locale(uz|ru|ky)";
     return [
+      { source: "/interact.png", destination: "/images/interact.png", permanent: true },
+      { source: "/photo_2025-05-06_08-15-39.jpg", destination: "/images/jasur-ungarov.jpg", permanent: true },
       ...["/localized/en", "/en"].flatMap((prefix) => [
         { source: prefix, destination: "/", permanent: true },
         { source: prefix + "/:path+", destination: "/:path+", permanent: true },

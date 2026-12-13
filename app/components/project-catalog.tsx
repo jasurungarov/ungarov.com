@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { isCmsMedia } from "../../lib/media-paths";
 import {
   ArrowUpRight,
   ExternalLink,
@@ -34,6 +35,7 @@ function ProjectRow({ entry, locale }: { entry: Entry; locale: Locale }) {
         {entry.image ? (
           <Image
             src={entry.image}
+            unoptimized={isCmsMedia(entry.image)}
             alt=""
             width={180}
             height={120}

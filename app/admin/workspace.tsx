@@ -54,6 +54,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { dictionaries } from "../../lib/i18n";
+import { previewMedia, isCmsMedia } from "../../lib/media-paths";
 import { entryKey, entrySchema, kinds, type Entry } from "../../lib/schema";
 import { locales, type Locale } from "../../lib/routes";
 import Prose from "../components/prose";
@@ -619,7 +620,7 @@ export default function Workspace({
                   </label>
                   <details className="editor-preview sm:col-span-2">
                     <summary>{d.overview}</summary>
-                    <Prose body={preview} />
+                    <Prose body={preview} locale={locale} adminPreview />
                   </details>
                   <label className="checkbox-field sm:col-span-2">
                     <input
@@ -840,8 +841,12 @@ function MediaUploader({ locale }: { locale: Locale }) {
             body: new FormData(event.currentTarget),
           });
           const data = await response.json();
-          setFailed(!response.ok);
-          setResult(response.ok ? String(data.path) : d.uploadError);
+          const valid =
+            response.ok &&
+            typeof data?.path === "string" &&
+            isCmsMedia(data.path);
+          setFailed(!valid);
+          setResult(valid ? data.path : d.uploadError);
         } catch {
           setFailed(true);
           setResult(d.uploadError);
@@ -878,7 +883,10 @@ function MediaUploader({ locale }: { locale: Locale }) {
           <>
             <p>{d.uploaded}</p>
             <code>{result}</code>
-            <a className="inline-flex items-center gap-1" href={result}>
+            <a
+              className="inline-flex items-center gap-1"
+              href={previewMedia(result)}
+            >
               {d.image}
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>

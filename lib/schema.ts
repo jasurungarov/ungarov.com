@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { locales } from "./routes";
+import { isCmsMedia } from "./media-paths";
 export const kinds = [
   "project",
   "article",
@@ -9,19 +10,23 @@ export const kinds = [
   "profile",
   "resume",
 ] as const;
+export function isSafeHttps(value: string) {
+  if (
+    value.length > 2048 ||
+    !/^https:\/\/[^/]/i.test(value) ||
+    /[\s\\\p{Cc}]/u.test(value)
+  )
+    return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
 const safeUrl = z
   .string()
-  .max(2048)
-  .refine((value) => {
-    if (!value) return true;
-    if (!/^https:\/\//i.test(value) || /[\s\\]/.test(value)) return false;
-    try {
-      const url = new URL(value);
-      return url.protocol === "https:" && !url.username && !url.password;
-    } catch {
-      return false;
-    }
-  }, "HTTPS required");
+  .refine((value) => !value || isSafeHttps(value), "HTTPS required");
 export const entrySchema = z.object({
   slug: z
     .string()
@@ -43,7 +48,7 @@ export const entrySchema = z.object({
     .refine(
       (v) =>
         !v ||
-        /^\/api\/media\/[a-f0-9-]+\.(png|jpg|webp)$/.test(v) ||
+        isCmsMedia(v) ||
         /^\/images\/[a-z0-9-]+\.(png|jpg|webp|avif)$/.test(v),
     )
     .default(""),

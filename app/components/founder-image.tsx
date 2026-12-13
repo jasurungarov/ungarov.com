@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isCmsMedia } from "../../lib/media-paths";
 
 export function isFounderPhoto(src?: string) {
   return (
@@ -21,7 +22,14 @@ export function FounderImage({
     : "(max-width: 650px) min(94vw, 480px), (max-width: 1384px) 36vw, 490px";
   if (src && !isFounderPhoto(src)) {
     return (
-      <Image src={src} alt="Jasur Ungarov" fill sizes={sizes} priority={hero} />
+      <Image
+        src={src}
+        unoptimized={isCmsMedia(src)}
+        alt="Jasur Ungarov"
+        fill
+        sizes={sizes}
+        priority={hero}
+      />
     );
   }
 

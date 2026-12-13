@@ -43,7 +43,7 @@ export async function ForbiddenScreen({
             </Link>
           </Button>
           {showSignOut && authenticationAvailable() && (
-            <ClerkProvider localization={clerkLocalization(locale)}>
+            <ClerkProvider dynamic localization={clerkLocalization(locale)}>
               <SignOutButton redirectUrl={authPath("/sign-in", locale)}>
                 <Button variant="outline">
                   <LogOut size={16} aria-hidden="true" />

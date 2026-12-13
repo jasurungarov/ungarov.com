@@ -17,6 +17,8 @@ try {
     outdir: output,
     bundle: true,
     packages: "external",
+    // Stub the external identity provider only in this isolated unit bundle.
+    alias: { "@clerk/nextjs/server": resolve("tests/clerk-session.ts") },
     platform: "node",
     format: "cjs",
     target: "node20",

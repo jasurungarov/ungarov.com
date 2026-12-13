@@ -54,8 +54,13 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
             setFailed(true);
             const errors: Record<number, string> = {
               400: d.invalid,
+              408: d.sendUnavailable,
               413: d.invalid,
               429: d.rate,
+              502:
+                response?.code === "delivery_unconfirmed"
+                  ? d.sendTimeout
+                  : d.sendError,
               503: d.sendUnavailable,
               504: d.sendTimeout,
             };
@@ -63,7 +68,8 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
           }
         } catch {
           setFailed(true);
-          setStatus(controller.signal.aborted ? d.sendTimeout : d.sendError);
+          // A lost response cannot establish whether Telegram accepted the POST.
+          setStatus(d.sendTimeout);
         } finally {
           window.clearTimeout(timeout);
           submitting.current = false;

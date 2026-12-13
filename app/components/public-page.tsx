@@ -12,6 +12,7 @@ import {
   spokenLanguages,
 } from "../../lib/professional";
 import { origin } from "../../lib/seo";
+import { isCmsMedia } from "../../lib/media-paths";
 import Prose, { proseHeadings } from "./prose";
 import PrintButton from "./print-button";
 import ContactForm from "../contact/form";
@@ -400,12 +401,16 @@ export default async function PublicPage({
   )
     notFound();
   const to = (value: string) => localizedPath(locale, value);
-  const { unavailable } = await getContent();
-  const notice = unavailable ? (
-    <div className="wrap storage-notice" role="status">
-      {d.unavailable}
-    </div>
-  ) : null;
+  // Contact is independent of editorial content, even during an R2 outage.
+  if (section !== "contact" && (await getContent()).unavailable) {
+    return (
+      <section className="wrap public-page">
+        <h1>{d.error}</h1>
+        <p className="storage-notice" role="status">{d.unavailable}</p>
+        <Button asChild><Link href={to("/contact")}>{d.contact}</Link></Button>
+      </section>
+    );
+  }
   if (section === "home") {
     const [projects, ventures, experience, profiles, education] =
       await Promise.all([
@@ -418,7 +423,6 @@ export default async function PublicPage({
     const profile = profiles.find((e) => e.slug === "profile");
     return (
       <>
-        {notice}
         <StructuredData
           data={{
             "@context": "https://schema.org",
@@ -488,7 +492,6 @@ export default async function PublicPage({
         );
     return (
       <>
-        {notice}
         <article
           className={`wrap detail-page ${article ? "article-page" : "case-study"}`}
         >
@@ -576,6 +579,7 @@ export default async function PublicPage({
             <figure className="case-image">
               <Image
                 src={entry.image}
+                unoptimized={isCmsMedia(entry.image)}
                 alt={entry.title}
                 width={1440}
                 height={900}
@@ -1129,7 +1133,6 @@ export default async function PublicPage({
   } else notFound();
   return (
     <>
-      {notice}
       <div className={`wrap public-page page-${section}`}>
         <Breadcrumbs locale={locale} section={section} />
         {content}

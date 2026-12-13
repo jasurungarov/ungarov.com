@@ -33,25 +33,35 @@ export class RateLimit {
     return true;
   }
 }
-export async function limitedJson(req: Request, max = 16000): Promise<unknown> {
+export async function limitedJson(
+  req: Request,
+  max = 16000,
+  signal = req.signal,
+): Promise<unknown> {
+  signal.throwIfAborted();
   if (Number(req.headers.get("content-length") || 0) > max)
     throw new Error("too_large");
   if (!req.body) throw new Error("invalid");
   const reader = req.body.getReader();
+  // Closing a slow upload must not wait for the remote sender.
+  const cancel = () => void reader.cancel().catch(() => {});
+  signal.addEventListener("abort", cancel, { once: true });
   const parts: Uint8Array[] = [];
   let size = 0;
   try {
     while (true) {
       const { value, done } = await reader.read();
+      signal.throwIfAborted();
       if (done) break;
       size += value.byteLength;
       if (size > max) {
-        await reader.cancel();
+        cancel();
         throw new Error("too_large");
       }
       parts.push(value);
     }
   } finally {
+    signal.removeEventListener("abort", cancel);
     reader.releaseLock();
   }
   const buffer = new Uint8Array(size);

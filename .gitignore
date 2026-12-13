@@ -13,3 +13,11 @@ node_modules/
 /.qa/
 /.cache/
 /.next-test/
+/backup/
+/backups/
+/.backups/
+/.vercel/
+/coverage/
+/reports/
+*.bak
+*.backup
