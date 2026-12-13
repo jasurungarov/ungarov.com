@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
 import sharp from "sharp";
+import { mediaFile } from "../../../../lib/media-paths";
 import { AuthorizationError, authorize } from "../../../../lib/auth";
 import { sameOrigin } from "../../../../lib/request-security";
 import { fixtureMode, storage } from "../../../../lib/store";
@@ -155,5 +156,31 @@ export async function POST(req: Request) {
     );
   } catch {
     return Response.json({ error: "storage_unavailable" }, { status: 503 });
+  }
+}
+
+export async function GET(req: Request) {
+  const headers = { "Cache-Control": "private, no-store" };
+  try {
+    await authorize();
+  } catch (error) {
+    return Response.json({ error: "unauthorized" }, { status: error instanceof AuthorizationError ? error.status : 503, headers });
+  }
+  if (fixtureMode()) return Response.json({ paths: [], next: null }, { headers });
+  try {
+    const cursor = new URL(req.url).searchParams.get("cursor") || undefined;
+    if (cursor && cursor.length > 4096) return Response.json({ error: "invalid_cursor" }, { status: 400, headers });
+    const { client, bucket } = storage();
+    const prefix = "portfolio/media/";
+    const result = await client.send(new ListObjectsV2Command({
+      Bucket: bucket, Prefix: prefix, MaxKeys: 60, ContinuationToken: cursor,
+    }), { abortSignal: AbortSignal.timeout(8000) });
+    const paths = (result.Contents ?? []).flatMap((object) => {
+      const name = object.Key?.slice(prefix.length) ?? "";
+      return mediaFile.test(name) ? ["/api/media/" + name] : [];
+    });
+    return Response.json({ paths, next: result.NextContinuationToken ?? null }, { headers });
+  } catch {
+    return Response.json({ error: "storage_unavailable" }, { status: 503, headers });
   }
 }
